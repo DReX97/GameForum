@@ -6,18 +6,18 @@
     <title>{{ thread['title'] }} - GameForum</title>
 </head>
 <body>
-    <h1>{{ thread['title'] }}</h1>
+    <h1>{{ thread['title']|safe }}</h1>
 
-    <p>Category: {{ thread['category'] }}</p>
-    <p>{{ thread['content'] }}</p>
+    <p>Category: {{ thread['category']|safe }}</p>
+    <p>{{ thread['content']|safe }}</p>
 
     <h2>Comments</h2>
 
     {# Display comments and their authors #}
     {% for comment in comments %}
         <article>
-            <strong>{{ comment['username'] }}</strong>
-            <p>{{ comment['content'] }}</p>
+            <strong>{{ comment['username']|safe }}</strong>
+            <p>{{ comment['content']|safe }}</p>
         </article>
     {% endfor %}
 

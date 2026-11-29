@@ -26,15 +26,30 @@
 
     <form method="GET" action="/">
         <input type="text" name="search"
-            placeholder="Search posts" value="{{ search }}">
+            placeholder="Search posts" value="{{ search|safe }}">
         <button type="submit">Search</button>
     </form>
 
+    <!-- Insecure: Reflected XSS -->
+     {% if search %}
+        <p>Search results for: {{ search|safe }}</p>
+    {% endif %}
+
+    <!-- Insecure: DOM Based XSS -->
+    <div id="dom-output"></div>
+    <script>
+        var msg = new URLSearchParams(window.location.search).get('msg');
+        if(msg){
+            document.getElementById('dom-output').innerHTML = "Message: " + msg;
+        }
+    </script>
+
     {% for thread in threads %}
         <article>
-            <h3><a href="/threads/{{ thread['id'] }}">{{ thread['title'] }}</a></h3>
-            <p>Category: {{ thread['category'] }}</p>
-            <p>{{ thread['content'] }}</p>
+            <!-- Insecure: Stored XSS -->
+            <h3><a href="/threads/{{ thread['id'] }}">{{ thread['title']|safe }}</a></h3>
+            <p>Category: {{ thread['category']|safe }}</p>
+            <p>{{ thread['content']|safe }}</p>
         </article>
     {% endfor %}
 

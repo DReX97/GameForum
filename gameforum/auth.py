@@ -52,8 +52,9 @@ def register_auth_routes(app):
             password = request.form.get('password', '')
 
             conn = get_connection()
-            user = conn.execute("SELECT * FROM users WHERE username = ?",
-                (username,)).fetchone()
+
+            #Insecure: username is inserted directly into the SQL Query
+            user = conn.execute(f"SELECT * FROM users WHERE username = '{username}'").fetchone()
             conn.close()
 
             if user is None or not check_password_hash( user['password_hash'], password):

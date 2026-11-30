@@ -35,6 +35,7 @@ def register_routes(app):
 
         #prevent unauthenticated users from creating discussions
         if 'user_id' not in session:
+            app.logger.warning("unauthorised access: create discussions")
             return redirect(url_for('login'))
 
         error = None
@@ -52,10 +53,13 @@ def register_routes(app):
             # Validate user input on the server
             if not title or len(title) > 120:
                 error = "Please enter a valid title."
+                app.logger.warning("Discussion rejected: invalid title")
             elif category not in categories:
                 error = "Please select a valid category."
+                app.logger.warning("Discussion rejected: invalid category")
             elif not content or len(content) > 2000:
                 error = "Please enter valid discussion content."
+                app.logger.warning("Discussion rejected: invalid content")
             else:
                 conn = get_connection()
 
@@ -93,6 +97,7 @@ def register_routes(app):
 
                 #only authenticated users can submit comments
                 if 'user_id' not in session:
+                    app.logger.warning("Unauthorised access: submit comment")
                     return redirect(url_for('login'))
 
                 content = request.form.get('content', '').strip()
@@ -100,6 +105,7 @@ def register_routes(app):
                 #validate comment content on the server
                 if not content or len(content) > 1000:
                     error = "Please enter a valid comment."
+                    app.logger.warning("Comment rejected: invalid content")
                 else:
                     # Safely store the comment using SQL parameters
                     conn.execute(

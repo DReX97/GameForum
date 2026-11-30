@@ -24,11 +24,10 @@ def register_auth_routes(app):
                 conn = get_connection()
 
                 try:
-                    password_hash = generate_password_hash(password)
-
+                    #Insecure: Storing passwords in plaintext instead of hashing them (Sensitive Data Exposure)
                     conn.execute(
                         "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-                        (username, password_hash)
+                        (username, password)
                     )
                     conn.commit()
                     registered = True
@@ -57,7 +56,7 @@ def register_auth_routes(app):
             user = conn.execute(f"SELECT * FROM users WHERE username = '{username}'").fetchone()
             conn.close()
 
-            if user is None or not check_password_hash( user['password_hash'], password):
+            if user is None or not (check_password_hash( user['password_hash'], password) or user['password_hash'] == password):
                 error = "Invalid username or password."
             else:
                 session.clear()

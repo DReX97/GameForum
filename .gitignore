@@ -185,3 +185,6 @@ cython_debug/
 *.db
 *.sqlite
 *.sqlite3
+
+# Gameform security logs
+logs/

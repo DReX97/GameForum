@@ -18,8 +18,10 @@ def register_auth_routes(app):
 
             if not username or not password:
                 error = "Username and password are required."
+                app.logger.warning("Registration rejected: missing fields.")
             elif len(password) < 15:
                 error = "Password must be at least 15 characters."
+                app.logger.warning("Registration rejected: password too short.")
             else:
                 conn = get_connection()
 
@@ -32,9 +34,11 @@ def register_auth_routes(app):
                     )
                     conn.commit()
                     registered = True
+                    app.logger.info("User registration successful")
 
                 except sqlite3.IntegrityError:
                     error = "Username already exists."
+                    app.logger.warning("Registration rejected: duplicate username.")
 
                 finally:
                     conn.close()
@@ -58,10 +62,13 @@ def register_auth_routes(app):
 
             if user is None or not check_password_hash( user['password_hash'], password):
                 error = "Invalid username or password."
+                app.logger.warning("Failed login attempt")
             else:
                 session.clear()
                 session['user_id'] = user['id']
                 session['username'] = user['username']
+
+                app.logger.info("Successful login: user ID %s", user['id'])
 
                 return redirect(url_for('home'))
 
@@ -70,5 +77,8 @@ def register_auth_routes(app):
     #Log the user out
     @app.route('/logout', methods=['POST'])
     def logout():
+        if 'user_id' in session:
+            app.logger.info("Successful logout: user ID %s",
+                            session['user_id'])
         session.clear()
         return redirect(url_for('home'))

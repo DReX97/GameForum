@@ -30,6 +30,11 @@
         <button type="submit">Search</button>
     </form>
 
+    <!-- Display search input safely using jinja2 autoescaping -->
+     {% if search %}
+        <p>Search results for: "{{ search }}"</p>
+    {% endif %}
+
     {% for thread in threads %}
         <article>
             <h3><a href="/threads/{{ thread['id'] }}">{{ thread['title'] }}</a></h3>

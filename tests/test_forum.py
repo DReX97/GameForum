@@ -205,6 +205,20 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn('unauthorised access: create discussion', logs.records[0].getMessage())
 
+    #Test that search input is safely escaped
+    def test_reflected_xss_prevention(self):
+        search_input = '<script>alert("XSS")</script>'
+        response = self.client.get('/', query_string={'search': search_input})
+
+        self.assertEqual(response.status_code, 200)
+
+        #verify that the original script is not rendered as HTML
+        self.assertNotIn(search_input.encode('utf-8'), response.data)
+
+        #verify that the HTML character are escaped
+        self.assertIn(b'&lt;script&gt', response.data)
+        self.assertIn(b'&lt;/script&gt;', response.data)
+        
 if __name__ == '__main__':
     unittest.main()
     

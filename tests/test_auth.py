@@ -131,5 +131,32 @@ class AuthTests(unittest.TestCase):
         #verify that the password is not logged
         self.assertNotIn('WrongPassword', '\n'.join(logs.output))
 
+    #Test that SQL injection cannot manipulate the login query
+    def test_sql_injection_prevention(self):
+        user_data = {
+            'username': 'testgamer',
+            'password': 'ExamplePassword123!'
+        }
+
+        self.client.post('/register', data=user_data)
+
+        response = self.client.post('/login', data={
+            'username': "testgamer' --",
+            'password': 'ExamplePassword123!'
+        })
+
+        #verify that the modified username is rejected
+        self.assertIn(b'Invalid username or password.', response.data)
+
+        with self.client.session_transaction() as session:
+            self.assertNotIn('user_id', session)
+
+        #verify that normal authentication still works
+        self.client.post('/login', data=user_data)
+
+        with self.client.session_transaction() as session:
+            self.assertIn('user_id', session)
+            
+
 if __name__ == '__main__':
     unittest.main()

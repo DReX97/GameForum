@@ -218,7 +218,57 @@ class ForumTests(unittest.TestCase):
         #verify that the HTML character are escaped
         self.assertIn(b'&lt;script&gt', response.data)
         self.assertIn(b'&lt;/script&gt;', response.data)
+
+    #test that stored discussion content is safely escaped
+    def test_stored_xss_discussion(self):
+        title = "<script>alert('Stored')</script>"
+        content ="<b>Stored content</b>"
+
+        with self.app.app_context():
+            conn = get_connection()
+            cursor = conn.execute(
+                "INSERT INTO threads (title, category, content) VALUES (?, ?, ?)",
+                (title, 'General', content)
+            )
+
+            thread_id = cursor.lastrowid
+            conn.commit()
+            conn.close()
+
+        #verify safe rendering on the homepage
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(title.encode('utf-8'), response.data)
+        self.assertIn(b'&lt;script&gt;', response.data)
+
+        #verify safe rendering on the discussion page
+        response = self.client.get(f'/threads/{thread_id}')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(title.encode('utf-8'), response.data)
+        self.assertNotIn(content.encode('utf-8'), response.data)
+        self.assertIn(b'&lt;script&gt;', response.data)
+        self.assertIn(b'&lt;b&gt;Stored content&lt;/b&gt;', response.data)
+
+    #test that stored comments are safely escaped
+    def test_stored_xss_comment(self):
+        thread_id = self.create_test_thread()
+        self.login_test_user()
+
+        comment = "<b>Stored comment</b>"
+
+        response = self.client.post(
+            f'/threads/{thread_id}',
+            data={'content': comment},
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(comment.encode('utf-8'), response.data)
+        self.assertIn(b'&lt;b&gt;Stored comment&lt;/b&gt;', response.data)
+
         
+
 if __name__ == '__main__':
     unittest.main()
     

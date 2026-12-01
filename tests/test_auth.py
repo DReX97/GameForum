@@ -118,7 +118,18 @@ class AuthTests(unittest.TestCase):
         with self.client.session_transaction() as session:
             self.assertNotIn('user_id', session)
 
+    #Test that failed login attempts are logged
+    def test_failed_login_logging(self):
+        with self.assertLogs(self.app.logger, level='WARNING') as logs:
+            self.client.post('/login', data={
+                'username': 'unknownuser',
+                'password': 'WrongPassword'
+            })
 
+        self.assertIn('Failed login attempt', logs.records[0].getMessage())
+
+        #verify that the password is not logged
+        self.assertNotIn('WrongPassword', '\n'.join(logs.output))
 
 if __name__ == '__main__':
     unittest.main()

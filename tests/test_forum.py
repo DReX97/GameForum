@@ -197,6 +197,14 @@ class ForumTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    #Test that unauthorised access attempts are logged
+    def test_unauthorised_access_logging(self):
+        with self.assertLogs(self.app.logger, level='WARNING') as logs:
+            response = self.client.get('/threads/new')
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('unauthorised access: create discussion', logs.records[0].getMessage())
+
 if __name__ == '__main__':
     unittest.main()
     

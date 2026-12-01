@@ -35,6 +35,9 @@
         <p>Search results for: "{{ search }}"</p>
     {% endif %}
 
+    <!-- Display pagination links -->
+    <p id="dom-output"></p>
+
     {% for thread in threads %}
         <article>
             <h3><a href="/threads/{{ thread['id'] }}">{{ thread['title'] }}</a></h3>
@@ -46,6 +49,13 @@
     {% if not threads %}
         <p>No discussions found.</p>
     {% endif %}
+
+    <script>
+        var msg = new URLSearchParams(window.location.search).get('msg');
+        if (msg) {
+            document.getElementById('dom-output').textContent = "Message: "+msg;
+        }
+    </script>
 
 
 </body>

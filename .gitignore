@@ -188,3 +188,6 @@ cython_debug/
 
 # Gameform security logs
 logs/
+
+#Playwright test results
+test-results/
